@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TunariLedger.Api/TunariLedger.Api.csproj" />
+    <Project Path="src/TunariLedger.Application/TunariLedger.Application.csproj" />
+    <Project Path="src/TunariLedger.Domain/TunariLedger.Domain.csproj" />
+    <Project Path="src/TunariLedger.Infrastructure/TunariLedger.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TunariLedger.IntegrationTests/TunariLedger.IntegrationTests.csproj" />
+    <Project Path="tests/TunariLedger.UnitTests/TunariLedger.UnitTests.csproj" />
+  </Folder>
+</Solution>
