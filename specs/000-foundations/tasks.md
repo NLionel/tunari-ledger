@@ -89,8 +89,8 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
 
 ## Phase 5: User story 2, users from the console
 
-- [ ] T015 [US2] Add the password policy in `src/TunariLedger.Infrastructure/Security/`, the generator in `tools/password-list.cs`, its embedded output and `THIRD-PARTY-NOTICES.md` (plan §6 and §7)
-  - **Proof**: unit boundary table with 14, 15, 128 and 129 characters, a listed value, email, app-name variants and a lowercase phrase; NFC and decomposed forms are equivalent. Running the generator twice gives the same file, with no readable passwords.
+- [ ] T015 [US2] Add the password policy and password hashing in `src/TunariLedger.Infrastructure/Security/`, the generator in `tools/password-list.cs`, its embedded output and `THIRD-PARTY-NOTICES.md` (plan §6 and §7)
+  - **Proof**: unit boundary table with 14, 15, 128 and 129 characters, a listed value, email, app-name variants and a lowercase phrase; NFC and decomposed forms are equivalent. Running the generator twice gives the same file, with no readable passwords. A stored hash decodes to PBKDF2-HMAC-SHA512 with 220,000 iterations, and a password hashed in NFC verifies when typed in decomposed form.
   - **Covers**: AC 4 | **Depends on**: T010
 - [ ] T016 [US2] Add `users create` and `users reset-password` in `src/TunariLedger.Api/Commands/`, and the terminal driver in `tests/compose/`
   - **Proof**: unit tests for arguments and exit codes. Integration tests: second user; duplicate email with different case, unknown user and `--password` fail and change nothing; equal passwords are stored differently; events are written. The `e2e` job creates a user through the hidden prompt.
@@ -107,8 +107,8 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
 - [ ] T019 [US3] Set session lifetime and stamp validation, and complete the reset behavior
   - **Proof**: integration tests with the fake clock: used on day 13, valid on day 26; unused for 14 days and 5 minutes, 401. After a reset, a locked account signs in with the new password, the old one fails, and the earlier session ends just after 5 minutes.
   - **Covers**: AC 6, 10 | **Depends on**: T018
-- [ ] T020 [US3] Build the sign-in page, route guard, `returnUrl` validation and HTTP interceptors in `web/src/app/core/` and `web/src/app/features/`
-  - **Proof**: Vitest for `returnUrl` (external, `//host`, backslash, `/api`), the guard and the single anti-forgery retry. Playwright: a console-created user signs in and returns to the requested page; an external target goes home; the session survives `down` and `up` without `-v`.
+- [ ] T020 [US3] Build the sign-in page, empty protected home page, route guard, `returnUrl` validation and HTTP interceptors in `web/src/app/core/` and `web/src/app/features/`
+  - **Proof**: Vitest for `returnUrl` (external, `//host`, backslash, `/api`), the guard and the single anti-forgery retry. Playwright: a console-created user opens `/?probe=1`, signs in and returns to that exact URL; an external target goes home; the session survives `down` and `up` without `-v`.
   - **Covers**: AC 1, 2, 13 | **Depends on**: T017
 
 **Checkpoint 4**: a user created from the console signs in and stays signed in.
@@ -118,7 +118,7 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
 - [ ] T021 [US4] Add `logout` and `logout-all` in `src/TunariLedger.Api/Auth/`
   - **Proof**: integration tests with the fake clock, two users and two sessions each: `me` is checked for all four before and after 5 minutes, for both options. Every state-changing `/api` endpoint in the route table fails without a token.
   - **Covers**: AC 11, 12 | **Depends on**: T019
-- [ ] T022 [US4] Build the toolbar, user menu and empty home page in `web/src/app/shell/` and `web/src/app/features/home/`
+- [ ] T022 [US4] Build the toolbar and user menu in `web/src/app/shell/`
   - **Proof**: Playwright: both sign-out options work from the menu, also at 360 px. With the pseudo-language, all visible text, titles and labels carry the markers, except the user's email.
   - **Covers**: AC 14; AC 17 (part) | **Depends on**: T020, T021
 
