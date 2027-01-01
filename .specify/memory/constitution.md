@@ -47,7 +47,8 @@
   in infrastructure, and an architecture test MUST enforce this.
 - `OwnerId` MUST be an application-owned GUID, never an external provider's identifier.
 - The browser session MUST be the application's own `HttpOnly` cookie on the same origin.
-  Tokens MUST NOT be exposed to browser code.
+  Authentication tokens MUST NOT be exposed to browser code. The anti-forgery token is not an
+  authentication token.
 - Authentication MUST NOT require a cloud service.
 
 **Rationale**: changing how users sign in must not affect business features.
@@ -76,7 +77,7 @@
 - **Frontend**: Angular with standalone components and signals, Tailwind, Angular Material/CDK,
   ECharts.
 - **Architecture**: lightweight Clean Architecture; commands and queries with in-house handlers.
-- **Tests**: xUnit and Testcontainers.
+- **Tests**: xUnit, Testcontainers, Vitest and Playwright.
 - **Delivery**: Docker Compose and GitHub Actions.
 - **Language**: code, specs, commits, issues and README are written in English.
 
@@ -118,4 +119,4 @@ A spec is **done** when:
   compliance. Exceptions to principles V to VII MUST be justified in the plan. Principles I to IV
   admit no exceptions.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-30 | **Last Amended**: 2026-12-30
+**Version**: 1.1.0 | **Ratified**: 2026-12-30 | **Last Amended**: 2027-01-01

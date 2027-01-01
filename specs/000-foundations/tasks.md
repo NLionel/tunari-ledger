@@ -3,7 +3,7 @@
 **Status**: Approved (2027-01-01) | **Date**: 2026-12-30 | **Branch**: `000-foundations`
 **Input**: `spec.md` and `plan.md` in `specs/000-foundations/` | **Constitution**: 1.0.0, amended to 1.1.0 by T006
 
-T001 to T005 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
+T001 to T006 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
 
 ## Working rules
 
@@ -44,7 +44,7 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
 
 ## Phase 2: Setup
 
-- [ ] T006 Amend `.specify/memory/constitution.md` to 1.1.0 with the two changes in plan §11, and write `docs/adr/0005-playwright-and-vitest.md`
+- [x] T006 Amend `.specify/memory/constitution.md` to 1.1.0 with the two changes in plan §11, and write `docs/adr/0005-playwright-and-vitest.md`
   - **Proof**: manual. The diff contains only those two changes, the version and the amendment date.
   - **Covers**: none | **Depends on**: T005
 - [ ] T007 Create `TunariLedger.slnx`, the four projects in `src/`, the test projects in `tests/`, and pinned versions in `global.json`, `Directory.Build.props` and `Directory.Packages.props`
