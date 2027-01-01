@@ -3,7 +3,7 @@
 **Status**: Approved (2026-12-30) | **Date**: 2026-12-30 | **Branch**: `000-foundations`
 **Spec**: `spec.md` | **Constitution**: 1.0.0, with an approved amendment to 1.1.0 (section 11)
 
-**Evidence**: "verified" means read in official source code or documentation on 2026-12-30. Nothing here has been compiled, run or tested. Section 13 lists what implementation must prove first.
+**Evidence**: "verified" means read in official source code or documentation on 2026-12-30. The seven points in section 13 were run in a throwaway prototype on 2027-01-01. Everything else has not been compiled, run or tested.
 
 ## 1. Summary
 
@@ -21,24 +21,32 @@ Decisions confirmed by the owner for this plan (2026-12-30):
 | Component | Version | License | Source |
 |---|---|---|---|
 | .NET / ASP.NET Core | 10.0.16 (LTS, supported to 2028-11-14) | MIT | [release index](https://github.com/dotnet/core/blob/main/release-notes/releases-index.json) |
+| .NET SDK | 10.0.405 | MIT | [release index](https://github.com/dotnet/core/blob/main/release-notes/releases-index.json) |
 | EF Core | 10.0.16 | MIT | [efcore](https://github.com/dotnet/efcore) |
+| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.16 | MIT | [aspnetcore](https://github.com/dotnet/aspnetcore/blob/v10.0.16/LICENSE.txt) |
 | Npgsql EF Core provider | 10.0.4 | PostgreSQL License | [efcore.pg](https://github.com/npgsql/efcore.pg) |
 | PostgreSQL image | `postgres:18.7` | PostgreSQL License | [image tags](https://github.com/docker-library/official-images/blob/master/library/postgres) |
 | Angular core, localize / CLI, build | 22.3.4 / 22.3.2 | MIT | [npm](https://www.npmjs.com/package/@angular/core) |
 | Angular Material and CDK | 22.3.6 | MIT | [npm](https://www.npmjs.com/package/@angular/material) |
-| TypeScript | 6.0.x; Angular 22 requires `>=6.0 <6.1` | Apache-2.0 | [npm](https://www.npmjs.com/package/@angular/build) |
+| TypeScript | 6.0.3; Angular 22 requires `>=6.0 <6.1` | Apache-2.0 | [npm](https://www.npmjs.com/package/@angular/build) |
 | Tailwind CSS | 4.3.5 | MIT | [npm](https://www.npmjs.com/package/tailwindcss) |
+| @tailwindcss/postcss | 4.3.5 | MIT | [npm](https://www.npmjs.com/package/@tailwindcss/postcss) |
+| RxJS | 7.8.0 | Apache-2.0 | [npm](https://www.npmjs.com/package/rxjs) |
+| tslib | 2.3.0 | 0BSD | [npm](https://www.npmjs.com/package/tslib) |
 | Transloco | 8.4.1 | MIT | [npm](https://www.npmjs.com/package/@jsverse/transloco) |
 | Node.js (build only) | 24.24.0; Angular 22 accepts `^24.15.0` | MIT | [image tags](https://github.com/docker-library/official-images/blob/master/library/node) |
 | xUnit | `xunit.v3` 4.0.4 | Apache-2.0 | [NuGet](https://www.nuget.org/packages/xunit.v3) |
+| Microsoft.AspNetCore.Mvc.Testing (tests only) | 10.0.16 | MIT | [aspnetcore](https://github.com/dotnet/aspnetcore/blob/v10.0.16/LICENSE.txt) |
 | Testcontainers.PostgreSql | 4.17.0 | MIT | [repository](https://github.com/testcontainers/testcontainers-dotnet) |
 | Microsoft.Extensions.TimeProvider.Testing | 10.11.1 | MIT | [dotnet/extensions](https://github.com/dotnet/extensions) |
 | Vitest | 5.1.2 | MIT | [npm](https://www.npmjs.com/package/vitest) |
+| jsdom (tests only) | 31.0.0 | MIT | [npm](https://www.npmjs.com/package/jsdom) |
 | Playwright Test | 1.66.1 | Apache-2.0 | [npm](https://www.npmjs.com/package/@playwright/test) |
 
 Notes:
 
-- EF Core, Testcontainers, TimeProvider.Testing and Npgsql versions come from GitHub release tags because nuget.org was not reachable from the shell. Confirm them at the first restore. Npgsql 10.0.4 was built against EF Core 10.0.15.
+- All NuGet versions tried in T001 restored exactly. Npgsql 10.0.4 was built against EF Core 10.0.15.
+- Prettier, which Angular CLI generates by default, is not used.
 - PostgreSQL 19.0 exists but is a first release. Version 18 is enough for this spec.
 - `Testcontainers.XunitV3` 4.17.0 is built against xUnit 3.2.2, so it is not used. A small assembly fixture replaces it.
 - ECharts is not installed until spec 005. Serilog, System.CommandLine, MediatR and an architecture-test library are not needed.
@@ -109,7 +117,7 @@ The app never migrates on its own. Once real data exists, a backup can be taken 
 
 ## 5. API contracts
 
-All bodies are JSON. Errors use `application/problem+json` with `status`, `title` and `code`. The UI translates `code` and never displays `title`. The default `traceId` extension is removed because it would make the three failures in R9 differ; it stays in server logs.
+All bodies are JSON. Errors use `application/problem+json` with `type`, `status`, `title` and `code`. The UI translates `code` and never displays `title`. The default `traceId` extension is removed because it would make the three failures in R9 differ; it stays in server logs.
 
 | Endpoint | Session | Anti-forgery | Success | Errors |
 |---|---|---|---|---|
@@ -190,6 +198,7 @@ A small middleware rejects plain HTTP unless the host is `localhost`, `127.0.0.1
 - The built-in `SlidingWindowRateLimiter` applies to `login` only: 10 permits per minute, 60 segments, no queue, partitioned by IP. A fixed window would allow 20 attempts around a window boundary.
 - It runs before anti-forgery and counts every attempt, valid or not. Counters live in memory and reset on restart.
 - **Inside Docker on localhost**, the app usually sees the bridge gateway address instead of the browser's. All local browsers then share one limit and one logged IP. This is acceptable for local use and the README says so.
+- IPv4-mapped IPv6 addresses are converted to IPv4 once, before rate limiting and logging, so each client has a single form.
 - **Behind a proxy**, only `X-Forwarded-For` and `X-Forwarded-Proto` are read, and only from addresses configured by environment variable (`Proxy__TrustedAddresses`, `Proxy__TrustedNetworks`). `ForwardLimit` is 1 by default and configurable for chained proxies.
 - The framework's default trusted entries are cleared. With nothing configured the headers are ignored, so a client cannot forge its IP. `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is not used, because it [does not restrict which proxies are trusted](https://github.com/dotnet/AspNetCore.Docs/blob/main/aspnetcore/host-and-deploy/proxy-load-balancer.md).
 - A forgotten proxy setting fails safe: requests share the proxy's limit and plain HTTP is rejected.
@@ -304,6 +313,7 @@ Implementation rules:
 - One PostgreSQL container starts per test run, using the same image version as Compose. Each test class gets its own database, copied from a migrated template, so tests do not depend on order.
 - The test client uses `https://localhost`, because .NET's `CookieContainer` does not send `Secure` cookies over HTTP. One extra test uses `http://localhost` with a manual cookie header, to prove section 6.
 - Each test sets its own client IP through test-only middleware, so rate limits do not interfere.
+- `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`. Without it, `dotnet test` fails with this stack.
 
 ### Controlled clock
 
@@ -390,15 +400,26 @@ No existing spec changes because of it.
 
 ## 13. To prove first during implementation
 
-These points come from reading, not from execution. If one fails, the plan changes before continuing.
+All seven checks ran on 2027-01-01 in a throwaway prototype outside the repository. None failed.
 
-1. Cookie policy adds `Secure` over HTTP without triggering the anti-forgery exception, and Chromium and Firefox send the cookies back on localhost.
-2. `FakeTimeProvider` controls cookie expiry and stamp validation as described.
-3. The three 401 responses are identical byte by byte.
-4. The keys volume is writable by the non-root user on first start.
-5. xUnit 4.0.4, Testcontainers 4.17.0 and .NET 10 work together.
-6. Transloco 8.4.1 works with Angular 22. Its declared range (`>=16`) allows it.
-7. The client IP seen inside Docker Desktop.
+| # | Check | Task | Result | Evidence |
+|---|---|---|---|---|
+| 1 | Cookies on `http://localhost` | T002 | Passed | Playwright 1.66.1, 14 of 14, run twice on headless Chromium 161.0.8219.4 and Firefox 162.0.1. No anti-forgery exception over HTTP. All 8 `Set-Cookie` headers carry `Secure`, and both browsers send the cookies back. Controls: `SecurePolicy.Always` on the anti-forgery cookie throws; without the cookie policy no cookie carries `Secure` |
+| 2 | `FakeTimeProvider` controls expiry and stamp validation | T001 | Passed | Used on day 13, valid on day 26. Unused for 14 days and 5 minutes: 401. After a stamp change: 200 at 4:59 and 401 at 5:01. Without a stamp change: 200 at 5:01 |
+| 3 | The three 401 responses are identical | T001 | Passed | Same status, content type and 131 body bytes. With `traceId` the bodies differ |
+| 4 | Keys volume with the non-root user | T003 | Passed | Docker Desktop 4.103.0 on WSL 2, engine 29.10.2, Compose 5.8.1, run twice. UID 1654 writes its key on first start; the key survives `down` and `up`. Controls: without the owned directory in the image, writing fails; without a volume, the key is lost |
+| 5 | xUnit 4.0.4, Testcontainers 4.17.0 and .NET 10 | T001 | Passed | `dotnet test`, 6 of 6, run twice. SDK 10.0.405, runtime 10.0.16, `postgres:18.7` |
+| 6 | Transloco 8.4.1 with Angular 22 | T004 | Passed | `node:24.24.0`, npm 11.21.3. No peer conflict. Production build and one Vitest 5.1.2 test pass, run twice. Chromium shows the texts from `en.json`. Control: a missing translation fails the test |
+| 7 | Client IP inside Docker Desktop | T003 | Passed | The app sees the network gateway as `::ffff:172.19.0.1` for every client on Windows. A forged `X-Forwarded-For` changes nothing |
+
+Not covered by these checks: Identity's own cookie setup over HTTP, Angular's `withXsrfConfiguration`, installed Chrome, Edge and Firefox, Docker Engine on Linux, forwarded-header configuration, and changing language.
+
+Findings for implementation:
+
+- T007: pin the SDK in `global.json`. CI and the Docker build must use a compatible SDK.
+- T008: CI and the Docker build use Node 24.24.0. Pin exact versions instead of the ranges generated by Angular CLI. A misspelled translation key does not fail the build; the page shows the key.
+- T013: the base image does not activate its `app` user. The `Dockerfile` creates the keys directory with that owner and ends with `USER $APP_UID`. Without write access to the keys, the app still starts and fails only when something uses them.
+- T017: set `HttpContext.User` after sign-in and before issuing the anti-forgery token. Set the redirect handlers on the existing cookie events; replacing the whole `Events` object may drop the stamp validator (not tested).
 
 ## 14. ADRs
 

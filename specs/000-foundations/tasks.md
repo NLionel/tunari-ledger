@@ -3,7 +3,7 @@
 **Status**: Approved (2027-01-01) | **Date**: 2026-12-30 | **Branch**: `000-foundations`
 **Input**: `spec.md` and `plan.md` in `specs/000-foundations/` | **Constitution**: 1.0.0, amended to 1.1.0 by T006
 
-Nothing here has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
+T001 to T005 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
 
 ## Working rules
 
@@ -24,19 +24,19 @@ Decisions confirmed by the owner for this list (2026-12-30):
 
 Work in a folder outside the repository, labeled as a prototype. Only the results enter the repository, in T005.
 
-- [ ] T001 [P] Prove the test stack, the controlled clock and the identical 401 responses (plan §13, checks 2, 3 and 5)
+- [x] T001 [P] Prove the test stack, the controlled clock and the identical 401 responses (plan §13, checks 2, 3 and 5)
   - **Proof**: `dotnet test` on .NET 10 passes with xUnit 4.0.4 and Testcontainers 4.17.0; moving `FakeTimeProvider` expires the cookie and triggers stamp validation; the three failures in R9 match byte by byte. Restore confirms the NuGet versions in plan §2.
   - **Covers**: prepares AC 6, 7, 10, 11 | **Depends on**: none
-- [ ] T002 [P] Prove the cookies on `http://localhost` (plan §13, check 1)
+- [x] T002 [P] Prove the cookies on `http://localhost` (plan §13, check 1)
   - **Proof**: the anti-forgery service does not throw over HTTP, every cookie carries `Secure`, and Chromium and Firefox send them back.
   - **Covers**: prepares AC 12, 17 | **Depends on**: none
-- [ ] T003 [P] Prove the containers on Docker Desktop for Windows (plan §13, checks 4 and 7)
+- [x] T003 [P] Prove the containers on Docker Desktop for Windows (plan §13, checks 4 and 7)
   - **Proof**: the non-root user writes to a new keys volume on first start; the client IP seen by the app is written down.
   - **Covers**: prepares AC 2, 9 | **Depends on**: none
-- [ ] T004 [P] Prove Transloco 8.4.1 with Angular 22 (plan §13, check 6)
+- [x] T004 [P] Prove Transloco 8.4.1 with Angular 22 (plan §13, check 6)
   - **Proof**: `npm install` reports no peer conflict, the production build passes, and one Vitest test renders a translated text.
   - **Covers**: prepares AC 14 | **Depends on**: none
-- [ ] T005 Record the seven results, with date and versions, in `specs/000-foundations/plan.md` §13
+- [x] T005 Record the seven results, with date and versions, in `specs/000-foundations/plan.md` §13
   - **Proof**: manual. Each check reads "passed" or "failed" with its evidence. A failure has an owner-approved plan change before T006.
   - **Covers**: none | **Depends on**: T001, T002, T003, T004
 
