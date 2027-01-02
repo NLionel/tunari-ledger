@@ -3,7 +3,7 @@
 **Status**: Approved (2027-01-01) | **Date**: 2026-12-30 | **Branch**: `000-foundations`
 **Input**: `spec.md` and `plan.md` in `specs/000-foundations/` | **Constitution**: 1.0.0, amended to 1.1.0 by T006
 
-T001 to T007 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
+T001 to T008 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
 
 ## Working rules
 
