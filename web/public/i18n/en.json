@@ -1,5 +1,21 @@
 {
   "app": {
     "name": "Tunari Ledger"
+  },
+  "errors": {
+    "request": {
+      "invalid": "The request is not valid. Check the data and try again.",
+      "https_required": "Tunari Ledger needs HTTPS at this address.",
+      "not_found": "We could not find what you asked for."
+    },
+    "auth": {
+      "antiforgery_invalid": "This page is out of date. Reload it and try again.",
+      "invalid_credentials": "Check your credentials or try again later",
+      "session_required": "Sign in to continue.",
+      "too_many_attempts": "Too many sign-in attempts. Wait a minute and try again."
+    },
+    "server": {
+      "unexpected": "Something went wrong. Try again later."
+    }
   }
 }

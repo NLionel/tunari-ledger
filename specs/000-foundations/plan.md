@@ -149,9 +149,12 @@ All bodies are JSON. Errors use `application/problem+json` with `type`, `status`
 - `login`, `logout` and `logout-all` also issue a new token, because tokens are tied to the current user.
 - `me` returns no `OwnerId`: the UI does not need it.
 - Validation errors name the field, never its value.
+- Any other client error, such as 405, 413 or 415, keeps its status and uses `request.invalid`.
 
 **SPA behavior**
 
+- `index.html` answers every `GET` or `HEAD` outside `/api` whose path has no file extension. A missing file returns 404, so the last segment of a page address must not contain a dot.
+- The API serves `wwwroot`. Without `index.html`, pages return 404 and the API still works.
 - A route guard calls `me`. Without a session it navigates to `/sign-in?returnUrl=...`.
 - `returnUrl` is accepted only if it starts with a single `/`, contains no backslash, resolves to the same origin and is not under `/api`. Otherwise the user goes home.
 - On `auth.antiforgery_invalid`, the client calls `me` once and retries the request once.
@@ -159,7 +162,7 @@ All bodies are JSON. Errors use `application/problem+json` with `type`, `status`
 
 ## 6. Security configuration
 
-**Middleware order**: forwarded headers → exception handling → HTTPS guard → cookie policy → static files → routing → rate limiter → authentication → authorization → anti-forgery → endpoints.
+**Middleware order**: forwarded headers → single IP form → exception handling → HTTPS guard → cookie policy → SPA fallback and static files → routing → rate limiter → authentication → authorization → anti-forgery → endpoints.
 
 ### Cookies on `http://localhost`
 
@@ -177,7 +180,7 @@ All bodies are JSON. Errors use `application/problem+json` with `type`, `status`
 
 ### HTTPS beyond localhost (R2)
 
-A small middleware rejects plain HTTP unless the host is `localhost`, `127.0.0.1` or `[::1]`. It runs after forwarded headers, so HTTPS ended at a trusted proxy counts. `AllowedHosts` defaults to those three and is configurable.
+A small middleware rejects plain HTTP unless the host is `localhost`, `127.0.0.1` or `[::1]`. It runs after forwarded headers, so HTTPS ended at a trusted proxy counts. `AllowedHosts` defaults to those three and is configurable. The framework filters hosts before the app's own middleware, so a host outside that list gets the framework's 400, without an error code.
 
 ### Anti-forgery (R14)
 
@@ -207,8 +210,8 @@ A small middleware rejects plain HTTP unless the host is `localhost`, `127.0.0.1
 - It runs before anti-forgery and counts every attempt, valid or not. Counters live in memory and reset on restart.
 - **Inside Docker on localhost**, the app usually sees the bridge gateway address instead of the browser's. All local browsers then share one limit and one logged IP. This is acceptable for local use and the README says so.
 - IPv4-mapped IPv6 addresses are converted to IPv4 once, before rate limiting and logging, so each client has a single form.
-- **Behind a proxy**, only `X-Forwarded-For` and `X-Forwarded-Proto` are read, and only from addresses configured by environment variable (`Proxy__TrustedAddresses`, `Proxy__TrustedNetworks`). `ForwardLimit` is 1 by default and configurable for chained proxies.
-- The framework's default trusted entries are cleared. With nothing configured the headers are ignored, so a client cannot forge its IP. `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is not used, because it [does not restrict which proxies are trusted](https://github.com/dotnet/AspNetCore.Docs/blob/main/aspnetcore/host-and-deploy/proxy-load-balancer.md).
+- **Behind a proxy**, only `X-Forwarded-For` and `X-Forwarded-Proto` are read, and only from addresses configured by environment variable (`Proxy__TrustedAddresses`, `Proxy__TrustedNetworks`). `Proxy__ForwardLimit` is 1 by default and configurable for chained proxies. Lists are separated by semicolons, and networks use CIDR notation. An invalid value stops the web server, but not `migrate`.
+- The framework's default trusted entries are cleared. With nothing configured, the forwarded-headers middleware is not added, so a client cannot forge its IP. Clearing the lists is not enough: when both are empty, the framework trusts every address. `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is not used, because it [does not restrict which proxies are trusted](https://github.com/dotnet/AspNetCore.Docs/blob/main/aspnetcore/host-and-deploy/proxy-load-balancer.md).
 - A forgotten proxy setting fails safe: requests share the proxy's limit and plain HTTP is rejected.
 
 ### Data Protection (R3)
@@ -287,7 +290,7 @@ Implementation rules:
 - Only `en.json` ships. It includes page titles, accessible labels and Angular Material's own texts. The product name is always "Tunari Ledger".
 - A test checks that every API error code has a key in `en.json`.
 - The pseudo-language exists only in Playwright: it intercepts `en.json` and wraps every value in markers. Nothing test-only ships.
-- `index.html` and `en.json` are served with `no-cache`; hashed files are cached.
+- Only `.js` and `.css` files with a content hash in their name are cached, for one year. Everything else, including `index.html` and `en.json`, is served with `no-cache`.
 - Fonts are system fonts and icons are local SVG files, so no page calls a third party.
 
 ## 9. Docker Compose
@@ -313,14 +316,14 @@ Implementation rules:
 
 | Level | Tool | Covers |
 |---|---|---|
-| Unit | xUnit | Password policy, argument parsing, project boundaries |
+| Unit | xUnit | Password policy, argument parsing, project boundaries, error codes. References Api |
 | Integration | xUnit, `WebApplicationFactory`, Testcontainers | API, command, cookies, clock, security log |
 | Frontend unit | Vitest | `returnUrl` validation, interceptors, guard |
 | End to end | Playwright against Compose | Clean start, persistence, navigation, pseudo-language |
 
 - One PostgreSQL container starts per test run, using the same image version as Compose. Each test class gets its own database, copied from a migrated template, so tests do not depend on order.
 - The test client uses `https://localhost`, because .NET's `CookieContainer` does not send `Secure` cookies over HTTP. One extra test uses `http://localhost` with a manual cookie header, to prove section 6.
-- Each test sets its own client IP through test-only middleware, so rate limits do not interfere.
+- Each test sets its own client IP through test-only middleware, so rate limits do not interfere. Without a client IP, the framework trusts forwarded headers and those tests would prove nothing.
 - `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`. Without it, `dotnet test` fails with this stack.
 
 ### Controlled clock

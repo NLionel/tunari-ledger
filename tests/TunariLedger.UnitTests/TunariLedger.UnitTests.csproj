@@ -6,6 +6,10 @@
     <ProjectReference Include="../../src/TunariLedger.Domain/TunariLedger.Domain.csproj" />
     <ProjectReference Include="../../src/TunariLedger.Application/TunariLedger.Application.csproj" />
     <ProjectReference Include="../../src/TunariLedger.Infrastructure/TunariLedger.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/TunariLedger.Api/TunariLedger.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../web/public/i18n/en.json" Link="en.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
