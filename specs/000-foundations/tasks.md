@@ -51,7 +51,7 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
   - Includes `ICurrentUser` in `src/TunariLedger.Application/`.
   - **Proof**: `tests/TunariLedger.UnitTests/ArchitectureTests.cs` passes for Domain and Application, and the same check fails against Infrastructure.
   - **Covers**: AC 16 | **Depends on**: T005
-- [ ] T008 [P] Create the Angular app in `web/` with Tailwind, Material, Transloco, Vitest and `web/public/i18n/en.json`, and write `docs/adr/0004-transloco.md`
+- [x] T008 [P] Create the Angular app in `web/` with Tailwind, Material, Transloco, Vitest and `web/public/i18n/en.json`, and write `docs/adr/0004-transloco.md`
   - System fonts and local SVG icons only.
   - **Proof**: production build and one Vitest test that reads its text from `en.json`.
   - **Covers**: AC 14 (part) | **Depends on**: T006
