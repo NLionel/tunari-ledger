@@ -258,11 +258,15 @@ docker compose exec app tunari-ledger users reset-password --email ana@example.c
 - One writer sends each event to `ILogger` (JSON on stdout) and to `auth.security_events`. The table keeps events from the console command, which never reach the container log, and survives recreating containers.
 - The email that was typed is never logged. HTTP body logging and EF Core sensitive-data logging stay off.
 - Every 429 goes to stdout. The table keeps at most about one per IP per minute, so an attack cannot fill it quickly.
-- If the insert fails during a web request, the failure is logged and the request continues. In the console command it cancels the operation.
+- The caller chooses the method. `TryWriteAsync`, for web requests, uses its own connection, logs a failure and never throws. `WriteAsync`, for the console command, needs an open transaction, joins it, and a failure cancels the operation.
+- Web events go to stdout before the table, so they survive a failed insert. Console events go to stdout after the insert and just before the commit.
+- The factories of `SecurityEvent` are the only way to create an event, so a combination outside this table does not compile. The caller passes the IP address and the user ID.
+- The event ID is a GUID v7 made from the event's own time, and it appears in both destinations.
+- JSON logging applies to the whole process, including `migrate`. Scopes are included, so each line of a request carries its trace ID.
 
 **Retention: 180 days.** Sessions have no maximum lifetime, so the sign-in behind a stolen session can be months old. Half a year leaves room to investigate without keeping IP addresses indefinitely.
 
-**Deletion**: the writer deletes events older than 180 days each time it inserts one, using the `occurred_at` index. The table only grows on insert, so trimming there needs no scheduler, extra container or setting. The trade-off is that if nothing is logged for a while, old rows stay until the next event.
+**Deletion**: the writer deletes events older than 180 days each time it inserts one, using the `occurred_at` index. The table only grows on insert, so trimming there needs no scheduler, extra container or setting. The trade-off is that if nothing is logged for a while, old rows stay until the next event. An event of exactly 180 days is kept. Both steps are one SQL statement, so if the deletion fails, the event is not stored in the table either.
 
 Container logs are limited separately in Compose: 3 files of 10 MB per service.
 

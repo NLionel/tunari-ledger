@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
+using TunariLedger.Infrastructure.Security;
 
 namespace TunariLedger.IntegrationTests;
 
@@ -14,6 +17,10 @@ internal sealed class ApiFactory(params (string Key, string Value)[] settings) :
     // The test server has no client IP, and forwarded headers are always trusted without one.
     public const string ClientIpHeader = "Test-Client-Ip";
 
+    public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
+
+    public CapturedLogs Logs => Services.GetRequiredService<CapturedLogs>();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         foreach (var (key, value) in settings)
@@ -21,7 +28,13 @@ internal sealed class ApiFactory(params (string Key, string Value)[] settings) :
             builder.UseSetting(key, value);
         }
 
-        builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter, TestPipeline>());
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IStartupFilter, TestPipeline>();
+            services.AddSingleton<TimeProvider>(Clock);
+            services.AddSingleton<CapturedLogs>();
+            services.AddSingleton<ILoggerProvider>(provider => provider.GetRequiredService<CapturedLogs>());
+        });
     }
 
     public HttpClient CreateClient(string baseAddress) =>
@@ -55,6 +68,12 @@ internal sealed class ApiFactory(params (string Key, string Value)[] settings) :
             {
                 context.Response.Cookies.Append("test", "value");
                 return Task.CompletedTask;
+            }));
+            app.Map("/api/test/security-event", branch => branch.Run(async context =>
+            {
+                var writer = context.RequestServices.GetRequiredService<SecurityEventWriter>();
+                await writer.TryWriteAsync(SecurityEvent.SignInFailedUnknownUser(context.Connection.RemoteIpAddress));
+                await context.Response.WriteAsync("completed");
             }));
             app.UseRouting();
             app.UseEndpoints(endpoints => endpoints.MapPost("/api/test/body", (Body body) => body.Number));

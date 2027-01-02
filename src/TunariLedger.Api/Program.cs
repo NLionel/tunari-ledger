@@ -3,6 +3,14 @@ using TunariLedger.Api.Http;
 using TunariLedger.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// One JSON object per line on stdout, for every log and also for migrate. Scopes carry the trace ID.
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.UseUtcTimestamp = true;
+    options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+});
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.AddHttpPipeline();
 

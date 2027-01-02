@@ -3,7 +3,7 @@
 **Status**: Approved (2027-01-01) | **Date**: 2026-12-30 | **Branch**: `000-foundations`
 **Input**: `spec.md` and `plan.md` in `specs/000-foundations/` | **Constitution**: 1.0.0, amended to 1.1.0 by T006
 
-T001 to T011 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
+T001 to T012 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
 
 ## Working rules
 
@@ -71,7 +71,7 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
 - [x] T011 Build the HTTP pipeline in `src/TunariLedger.Api/`: error contract, error codes, forwarded headers, HTTPS guard, cookie policy, static files and SPA fallback (plan §5 and §6)
   - **Proof**: integration tests: plain HTTP on another host is rejected; forwarded headers count only from a trusted proxy; an unknown `/api` route returns a 404 problem; a 500 has no details. A unit test finds every error code in `en.json`.
   - **Covers**: R2; AC 14, 15 (part) | **Depends on**: T008, T010
-- [ ] T012 [P] Add the security event writer in `src/TunariLedger.Infrastructure/Security/`, with stdout, table and 180-day deletion, and write `docs/adr/0003-security-events.md`
+- [x] T012 [P] Add the security event writer in `src/TunariLedger.Infrastructure/Security/`, with stdout, table and 180-day deletion, and write `docs/adr/0003-security-events.md`
   - **Proof**: integration tests with the fake clock: an event reaches both destinations; the next insert deletes older events; a failed insert does not break a web request.
   - **Covers**: AC 15 (part) | **Depends on**: T010
 

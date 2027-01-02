@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TunariLedger.Infrastructure.Persistence;
+using TunariLedger.Infrastructure.Security;
 
 namespace TunariLedger.Infrastructure;
 
@@ -15,6 +17,9 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("Default")));
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<SecurityEventWriter>();
 
         return services;
     }
