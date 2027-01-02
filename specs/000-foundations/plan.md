@@ -24,6 +24,8 @@ Decisions confirmed by the owner for this plan (2026-12-30):
 | .NET SDK | 10.0.405 | MIT | [release index](https://github.com/dotnet/core/blob/main/release-notes/releases-index.json) |
 | EF Core | 10.0.16 | MIT | [efcore](https://github.com/dotnet/efcore) |
 | Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.16 | MIT | [aspnetcore](https://github.com/dotnet/aspnetcore/blob/v10.0.16/LICENSE.txt) |
+| Microsoft.EntityFrameworkCore.Design (build only) | 10.0.16 | MIT | [NuGet](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Design/10.0.16) |
+| dotnet-ef (local tool) | 10.0.16 | MIT | [NuGet](https://www.nuget.org/packages/dotnet-ef/10.0.16) |
 | Npgsql EF Core provider | 10.0.4 | PostgreSQL License | [efcore.pg](https://github.com/npgsql/efcore.pg) |
 | PostgreSQL image | `postgres:18.7` | PostgreSQL License | [image tags](https://github.com/docker-library/official-images/blob/master/library/postgres) |
 | Angular core, localize / CLI, build | 22.3.4 / 22.3.2 | MIT | [npm](https://www.npmjs.com/package/@angular/core) |
@@ -87,7 +89,7 @@ tunari-ledger/
 | Domain | Base class library only |
 | Application | Domain |
 | Infrastructure | Application, Domain, ASP.NET Core Identity, EF Core, Npgsql |
-| Api | Application, Infrastructure |
+| Api | Application, Infrastructure; `Microsoft.EntityFrameworkCore.Design` at build time only, never published |
 | `web/features` | `web/core`; never another feature |
 
 - `ICurrentUser` exposes only `Guid OwnerId`. Its implementation reads the session in Api.
@@ -98,14 +100,20 @@ tunari-ledger/
 
 `AppDbContext` derives from `IdentityUserContext<AppUser, Guid>`, which omits roles. Identity schema version is set explicitly to `Version2`; version 3 adds the passkeys table, which is out of scope.
 
+Identity reads the schema version from `IdentityOptions` and silently uses version 1 when that option is not registered. `AddInfrastructure` registers it, and `AppDbContext` throws if it receives any other version.
+
+Every table, column, key and index in the `auth` schema uses `snake_case`, applied by a small helper in Infrastructure. `__EFMigrationsHistory` keeps EF Core's own name and stays in `public`.
+
 | Table | Purpose | Key points |
 |---|---|---|
-| `auth.users` | `AppUser : IdentityUser<Guid>` | `Id` is a GUID v7 and is the `OwnerId`. `UserName` equals the email. Unique indexes on normalized user name and email |
+| `auth.users` | `AppUser : IdentityUser<Guid>` | `Id` is a GUID v7 and is the `OwnerId`. `UserName` equals the email. Unique indexes on normalized user name and email. User name, email and their normalized forms are required |
 | `auth.user_claims`, `auth.user_logins`, `auth.user_tokens` | Required by Identity's user context | Empty in this spec |
-| `auth.security_events` | Security log (R18) | `id` uuid v7, `occurred_at` timestamptz (indexed), `event_type`, `reason` null, `ip` inet null, `user_id` uuid null |
+| `auth.security_events` | Security log (R18) | `id` uuid v7, `occurred_at` timestamptz (indexed), `event_type` varchar(64), `reason` varchar(64) null, `ip` inet null, `user_id` uuid null |
 
 - `security_events.user_id` has no foreign key: history must not depend on the user row.
 - One initial EF Core migration creates everything. There is no seed data and no default user.
+- The connection string is read from `ConnectionStrings__Default`.
+- `migrate` exits with 0 when the database is up to date, 1 when it fails and 2 when it receives arguments.
 
 **How the database becomes ready**
 

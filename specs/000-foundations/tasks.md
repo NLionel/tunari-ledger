@@ -3,7 +3,7 @@
 **Status**: Approved (2027-01-01) | **Date**: 2026-12-30 | **Branch**: `000-foundations`
 **Input**: `spec.md` and `plan.md` in `specs/000-foundations/` | **Constitution**: 1.0.0, amended to 1.1.0 by T006
 
-T001 to T008 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
+T001 to T010 are done; nothing else has been run. Versions, contracts and security settings are in `plan.md` and are not repeated. "Plan §n" means section n of that file.
 
 ## Working rules
 
@@ -55,7 +55,7 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
   - System fonts and local SVG icons only.
   - **Proof**: production build and one Vitest test that reads its text from `en.json`.
   - **Covers**: AC 14 (part) | **Depends on**: T006
-- [ ] T009 Add the `backend` and `frontend` jobs to `.github/workflows/ci.yml`, add `.github/pull_request_template.md`, and open the draft pull request
+- [x] T009 Add the `backend` and `frontend` jobs to `.github/workflows/ci.yml`, add `.github/pull_request_template.md`, and open the draft pull request
   - Actions pinned by commit SHA, read-only permissions, no path filters and no job-level `if`. The template asks for constitution compliance. The pull request states the reason for the amendment.
   - **Proof**: both jobs are green on the draft pull request, and merging is still blocked because `e2e` is missing.
   - **Covers**: AC 18 (part) | **Depends on**: T007, T008
@@ -64,7 +64,7 @@ Work in a folder outside the repository, labeled as a prototype. Only the result
 
 ## Phase 3: Foundational
 
-- [ ] T010 Add `AppDbContext`, `AppUser`, the initial migration and the `migrate` verb, plus the PostgreSQL fixture in `tests/TunariLedger.IntegrationTests/`
+- [x] T010 Add `AppDbContext`, `AppUser`, the initial migration and the `migrate` verb, plus the PostgreSQL fixture in `tests/TunariLedger.IntegrationTests/`
   - Code in `src/TunariLedger.Infrastructure/Persistence/`; schema in plan §4.
   - **Proof**: integration tests migrate an empty database, run `migrate` twice without error, check the unique email index, and show that two test classes do not share data.
   - **Covers**: supports AC 1, 3 | **Depends on**: T007
